@@ -1,50 +1,51 @@
-{% load static i18n %}
+{% load static i18n team_badges %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}{% trans "Where to watch each event" %}{% endblock %}</title>
-  <meta name="description" content="{% trans "Find where to watch every sports event live or on demand in Spanish." %}">
+  <title>{% block title %}Dónde ver cada evento{% endblock %}</title>
+  <meta name="description" content="Encuentra dónde ver cada evento deportivo en directo o a la carta en español.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   {# Fuse.js — fuzzy search library (loaded before app.js) #}
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js"></script>
   {# Bump ?v= whenever style.css or app.js changes #}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=8">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-id"></div>
       <div class="topbar-tools">
-        <label class="search-box" for="event-search">
-          <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><line x1="14" y1="14" x2="18.5" y2="18.5" stroke="currentColor" stroke-width="1.6"/></svg>
-          <input id="event-search" type="text" placeholder="{% trans 'Search team, driver or competition…' %}" autocomplete="off" aria-label="{% trans 'Search events' %}">
-        </label>
+        <div class="search-wrap">
+          <label class="search-box" for="event-search">
+            <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><line x1="14" y1="14" x2="18.5" y2="18.5" stroke="currentColor" stroke-width="1.6"/></svg>
+            <input id="event-search" type="text" placeholder="Buscar equipo, piloto o torneo..." autocomplete="off" aria-label="Buscar eventos" aria-keyshortcuts="/ Control+K Meta+K" aria-expanded="false" aria-controls="search-suggestions">
+            <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+          </label>
+          <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Sugerencias de eventos" hidden></div>
+        </div>
+
+        <button type="button" class="tz-label" id="tz-label" title="Zona horaria: Madrid. Clic para cambiar" aria-label="Cambiar zona horaria (actual: Madrid)">{% local_timezone_label %}</button>
 
         {# ── Language selector ─────────────────────────────────────── #}
         <div class="lang-selector" id="lang-selector">
-          <button type="button" class="lang-btn" id="lang-btn" aria-haspopup="true" aria-expanded="false" title="{% trans 'Change language' %}">
-            {% get_current_language as current_lang %}
+          <button type="button" class="lang-btn" id="lang-btn" aria-haspopup="true" aria-expanded="false" title="Idioma de la interfaz">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" width="16" height="16">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>
               <path d="M12 3c-2 3-3 5.5-3 9s1 6 3 9m0-18c2 3 3 5.5 3 9s-1 6-3 9M3 12h18" stroke="currentColor" stroke-width="1.6"/>
             </svg>
-            <span>{{ current_lang|upper }}</span>
+            <span>ES</span>
           </button>
           <div class="lang-dropdown" id="lang-dropdown" hidden>
-            {% get_available_languages as langs %}
-            {% for lang_code, lang_name in langs %}
-              <form action="{% url 'set_language' %}" method="post" class="lang-form">
-                {% csrf_token %}
-                <input type="hidden" name="language" value="{{ lang_code }}">
-                <input type="hidden" name="next" value="{{ request.path }}">
-                <button type="submit" class="lang-option {% if lang_code == current_lang %}is-active{% endif %}">
-                  {{ lang_name }}
-                </button>
-              </form>
-            {% endfor %}
+            <form action="{% url 'set_language' %}" method="post" class="lang-form">
+              {% csrf_token %}
+              <input type="hidden" name="language" value="es">
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="lang-option is-active">Español</button>
+            </form>
+            <span class="lang-option is-disabled" title="Traducción completa pendiente">English · próximamente</span>
           </div>
         </div>
 
@@ -56,8 +57,8 @@
             class="live-bell{% if live_count %} live-bell--active{% endif %}"
             aria-haspopup="true"
             aria-expanded="false"
-            aria-label="{% if live_count %}{{ live_count }} {% trans 'event(s) live now' %}{% else %}{% trans 'No events live right now' %}{% endif %}"
-            title="{% trans 'Events live right now' %}"
+            aria-label="{% if live_count %}{{ live_count }} evento(s) en directo ahora{% else %}No hay eventos en directo ahora{% endif %}"
+            title="Eventos en directo ahora"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 2a6 6 0 0 0-6 6v3.2c0 .8-.3 1.6-.9 2.2L4 14.7c-.6.7-.1 1.8.8 1.8h14.4c.9 0 1.4-1.1.8-1.8l-1.1-1.3a3 3 0 0 1-.9-2.2V8a6 6 0 0 0-6-6z" fill="currentColor"/>
@@ -71,18 +72,27 @@
             >{{ live_count|default:0 }}</span>
           </button>
 
-          <div class="bell-dropdown" id="bell-dropdown" role="dialog" aria-label="{% trans 'Live events' %}" hidden>
+          <div class="bell-dropdown" id="bell-dropdown" role="dialog" aria-label="Avisos y eventos en directo" hidden>
             <div class="bell-dropdown-header">
               <span class="live-dot"></span>
-              <span class="bell-dropdown-title">{% trans "Live right now" %}</span>
+              <span class="bell-dropdown-title">EN DIRECTO AHORA</span>
             </div>
             <ul class="bell-dropdown-list" id="bell-dropdown-list" role="list"></ul>
             <p class="bell-dropdown-empty" id="bell-dropdown-empty" hidden>
-              {% trans "Nothing live right now — check upcoming events." %}
+              Nada en directo ahora — revisa los próximos eventos.
             </p>
-            <a href="?view_mode=links#live-section" class="bell-dropdown-cta" id="bell-dropdown-cta">
-              {% trans "View all live events" %} →
+            <a href="?tab=enlaces#live-section" class="bell-dropdown-cta" id="bell-dropdown-cta">
+              Ver todos los eventos en directo →
             </a>
+            <div class="bell-reminders">
+              <div class="bell-reminders-title">TUS PRÓXIMOS AVISOS <span class="bell-reminders-count" id="bell-reminders-count">0</span></div>
+              <ul class="bell-reminders-list" id="bell-reminders-list" role="list"></ul>
+              <p class="bell-reminders-empty" id="bell-reminders-empty">Aún no has guardado avisos. Pulsa la campana de un evento para añadirlo.</p>
+              <div class="bell-actions">
+                <button type="button" class="bell-action" id="bell-notify-btn">Activar notificaciones</button>
+                <button type="button" class="bell-action" id="bell-export-btn">Exportar .ics</button>
+              </div>
+            </div>
           </div>
         </div>
         {# ─────────────────────────────────────────────────────────────── #}
@@ -93,8 +103,29 @@
 
   {% block content %}{% endblock %}
 
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span class="site-footer-legal">© {% now "Y" %} StreamSync · Aviso legal: horarios y emisiones pueden cambiar sin previo aviso.</span>
+      <button type="button" class="site-footer-report" id="report-error-btn">Contacto / reportar error</button>
+      <label class="tz-picker" for="tz-select">
+        <span>Zona horaria</span>
+        <select id="tz-select">
+          <option value="Europe/Madrid">Madrid</option>
+          <option value="UTC">UTC</option>
+          <option value="America/Argentina/Buenos_Aires">Buenos Aires</option>
+          <option value="America/Bogota">Bogotá</option>
+          <option value="America/Mexico_City">Ciudad de México</option>
+          <option value="America/Santiago">Santiago</option>
+          <option value="America/New_York">Nueva York</option>
+        </select>
+      </label>
+    </div>
+  </footer>
+
+  <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+
   {# SW registration must come before app.js so scheduleReminder() is available #}
-  <script src="{% static 'js/sw-register.js' %}?v=1"></script>
-  <script src="{% static 'js/app.js' %}?v=6"></script>
+  <script src="{% static 'js/sw-register.js' %}?v=2"></script>
+  <script src="{% static 'js/app.js' %}?v=12"></script>
 </body>
 </html>
