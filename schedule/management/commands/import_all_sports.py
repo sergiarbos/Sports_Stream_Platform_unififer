@@ -68,8 +68,8 @@ BROADCAST_MAP = {
 IMPORT_PLAN = [
     # Formula 1 — Jolpica
     ("f1", "jolpica_f1", {"season": "2026"}),
-    # Motorsport — Static Calendar (bypasses API rate limits)
-    ("motogp", "static_calendar", {"competition_slug": "motogp"}),
+    # Motorsport — TheSportsDB (reliable)
+    ("motogp", "thesportsdb", {"competition_slug": "motogp"}),
     # Football — football-data.org
     ("champions-league", "football_data", {"competition_slug": "champions-league"}),
     # Europa League is not included in football-data.org's free competition set.

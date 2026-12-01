@@ -76,7 +76,24 @@ def _parse_event(item):
     away = item.get("strAwayTeam") or ""
     title = item.get("strEvent") or (f"{home} vs {away}" if home else "Event")
 
-    return {
+    # Extract scores
+    score_home = item.get("intHomeScore")
+    score_away = item.get("intAwayScore")
+
+    # Convert to int safely
+    if score_home is not None:
+        try:
+            score_home = int(score_home)
+        except (ValueError, TypeError):
+            score_home = None
+
+    if score_away is not None:
+        try:
+            score_away = int(score_away)
+        except (ValueError, TypeError):
+            score_away = None
+
+    result = {
         "title": title,
         "participant_home": home,
         "participant_away": away,
@@ -85,6 +102,14 @@ def _parse_event(item):
         "external_id": f"tsdb-{item.get('idEvent', '')}",
         "status": status,
     }
+
+    # Only include scores if they're not None
+    if score_home is not None:
+        result["score_home"] = score_home
+    if score_away is not None:
+        result["score_away"] = score_away
+
+    return result
 
 
 def _get(api_key, endpoint, params, retries=3):

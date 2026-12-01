@@ -56,6 +56,9 @@ def home(request):
             Event.objects.select_related("competition", "competition__sport")
             .filter(start_datetime__lt=now_dt - LIVE_WINDOW)
             .filter(condition)
+            .exclude(title__icontains="Free Practice")
+            .exclude(title__icontains="Qualifying")
+            .exclude(title__icontains="Sprint Qualifying")
         )
         if selected_sport_slug != "all":
             qs = qs.filter(competition__sport__slug=selected_sport_slug)
