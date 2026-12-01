@@ -149,6 +149,8 @@ def resolve_selected_date(groups, today, raw_date, prefer_latest=False):
             candidate = None
         if candidate in available:
             return candidate
+    # In links view (prefer_latest=False): default to today if available, else first
+    # In results view (prefer_latest=True): default to today if available, else latest
     if today in available:
         return today
     if not available:
@@ -258,13 +260,15 @@ def home(request):
         if selected_competition_slug != "all":
             qs = qs.filter(competition__slug=selected_competition_slug)
 
-        results_events = list(qs.order_by("start_datetime"))
+        all_results_events = list(qs.order_by("start_datetime"))
         today = timezone.localtime(now_dt).date()
-        results_groups = group_events_by_date(results_events, today)
+        all_results_groups = group_events_by_date(all_results_events, today)
         selected_date_param = request.GET.get("date", "")
         selected_date = resolve_selected_date(
-            results_groups, today, selected_date_param, prefer_latest=True
+            all_results_groups, today, selected_date_param, prefer_latest=True
         )
+        results_groups = [group for group in all_results_groups if group["date"] == selected_date]
+        results_events = [event for group in results_groups for event in group["events"]]
         for group in results_groups:
             mark_competition_sections(group["events"])
 
@@ -283,7 +287,7 @@ def home(request):
             "sport_param": sport_param,
             "results_events": results_events,
             "results_groups": results_groups,
-            "date_links": build_date_links(results_groups, today, selected_date),
+            "date_links": build_date_links(all_results_groups, today, selected_date),
             "active_date": selected_date,
             "selected_date_param": selected_date_param,
             "live_count": live_count,
@@ -346,7 +350,9 @@ def home(request):
     past_groups = group_events_by_date(past, today, "A LA CARTA")
     all_groups = upcoming_groups + past_groups
     selected_date_param = request.GET.get("date", "")
-    selected_date = resolve_selected_date(all_groups, today, selected_date_param)
+    # In links view: prefer today if available in upcoming, else first upcoming date
+    # This ensures we show the next upcoming event, not past events
+    selected_date = resolve_selected_date(upcoming_groups, today, selected_date_param)
 
     # Featured strip (top banner): prioritises currently live events;
     # fills up with the nearest upcoming ones if there aren't enough.

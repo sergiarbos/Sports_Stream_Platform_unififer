@@ -245,7 +245,12 @@
   const favoritesFilter = document.getElementById("favorites-filter");
   if (favoritesFilter) {
     favoritesFilter.addEventListener("click", () => {
-      if (!favorites.size) return;
+      if (!favorites.size) {
+        showToast(
+          "Pulsa la estrella ☆ en cualquier equipo o competición para seguirlo aquí",
+        );
+        return;
+      }
       favoritesOnly = !favoritesOnly;
       favoritesFilter.setAttribute("aria-pressed", String(favoritesOnly));
       applyVisibility();
@@ -382,10 +387,20 @@
     });
     if (tzLabel && tzSelect) {
       const option = tzSelect.options[tzSelect.selectedIndex];
-      tzLabel.textContent = option
-        ? option.text.toUpperCase()
-        : selectedTimeZone;
-      tzLabel.title = "Las horas se muestran en " + selectedTimeZone;
+      const city = option ? option.text : selectedTimeZone;
+      const zoneParts = new Intl.DateTimeFormat("es-ES", {
+        timeZone: selectedTimeZone,
+        timeZoneName: "short",
+      }).formatToParts(new Date());
+      const zoneName =
+        zoneParts.find((part) => part.type === "timeZoneName")?.value ||
+        selectedTimeZone;
+      tzLabel.textContent = `${zoneName} · ${city.toUpperCase()}`;
+      tzLabel.title = `Zona horaria: ${city} (${zoneName}). Clic para cambiar`;
+      tzLabel.setAttribute(
+        "aria-label",
+        `Cambiar zona horaria (actual: ${city}, ${zoneName})`,
+      );
     }
   }
 
@@ -407,6 +422,20 @@
       updateLocalTimes();
     });
     updateLocalTimes();
+  }
+
+  if (tzLabel && tzSelect) {
+    tzLabel.addEventListener("click", () => {
+      tzSelect.scrollIntoView({ behavior: "smooth", block: "center" });
+      tzSelect.focus();
+      if (typeof tzSelect.showPicker === "function") {
+        try {
+          tzSelect.showPicker();
+        } catch (error) {
+          return;
+        }
+      }
+    });
   }
 
   const loadingSkeleton = document.getElementById("loading-skeleton");
@@ -513,6 +542,7 @@
 
   const datePills = Array.from(document.querySelectorAll(".date-pill"));
   const dateStrip = document.querySelector(".date-nav-pills");
+  const isResultsView = Boolean(document.querySelector(".results-app"));
 
   function setActiveDate(iso) {
     datePills.forEach((pill) => {
@@ -537,20 +567,33 @@
     dateStrip.scrollTo({ left: Math.max(0, left), behavior });
   }
 
-  function syncDateUrl(iso) {
+  function dateUrl(iso) {
     const url = new URL(window.location.href);
     url.searchParams.set("date", iso);
-    history.pushState(null, "", url);
+    return url;
+  }
+
+  function syncDateUrl(iso) {
+    history.pushState(null, "", dateUrl(iso));
+  }
+
+  function goToDate(iso, targetId) {
+    setActiveDate(iso);
+    if (isResultsView) {
+      const url = dateUrl(iso);
+      window.location.assign(url.pathname + url.search + url.hash);
+      return;
+    }
+    syncDateUrl(iso);
+    centerActiveDate("smooth");
+    const target = document.getElementById(targetId);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   datePills.forEach((pill) => {
     pill.addEventListener("click", () => {
       flashSkeleton(280);
-      setActiveDate(pill.dataset.dateIso);
-      syncDateUrl(pill.dataset.dateIso);
-      centerActiveDate("smooth");
-      const target = document.getElementById(pill.dataset.dateTarget);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      goToDate(pill.dataset.dateIso, pill.dataset.dateTarget);
     });
   });
 
@@ -575,13 +618,10 @@
         datePills.length - 1,
         Math.max(0, base + step),
       );
-      setActiveDate(datePills[nextIndex].dataset.dateIso);
-      syncDateUrl(datePills[nextIndex].dataset.dateIso);
-      centerActiveDate("smooth");
-      const target = document.getElementById(
+      goToDate(
+        datePills[nextIndex].dataset.dateIso,
         datePills[nextIndex].dataset.dateTarget,
       );
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 

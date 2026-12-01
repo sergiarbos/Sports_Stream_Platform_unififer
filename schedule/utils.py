@@ -92,7 +92,7 @@ TEAM_STYLES = {
 }
 
 IGNORED_TEAM_WORDS = {"fc", "cf", "ac", "as", "if", "club", "de", "del", "la", "el", "the"}
-TEAM_ACRONYM_RE = re.compile(r"\b(sv|kv|osc|fk|fc|vfb|psv|ssc|sk)\b", re.IGNORECASE)
+TEAM_ACRONYM_RE = re.compile(r"\b(sv|kv|osc|fk|fc|vfb|psv|ssc|sk|afc|us|bc)\b", re.IGNORECASE)
 SESSION_LABELS = {
     "free practice 1": "FP1",
     "free practice 2": "FP2",

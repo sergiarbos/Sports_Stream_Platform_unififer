@@ -107,6 +107,8 @@ class HomeViewTest(TestCase):
             'class="link-card-copy"',
             'id="loading-skeleton"',
             'id="tz-select"',
+            'id="tz-label"',
+            "Cambiar zona horaria",
             "Aviso legal",
             "Contacto / reportar error",
         ]:
@@ -282,6 +284,45 @@ class CompetitionFilterTest(TestCase):
         )
         self.assertIn(finished, response.context["results_events"])
         self.assertNotContains(response, "Test Match")
+
+    def test_results_are_filtered_by_selected_date(self):
+        now = timezone.now()
+        older = Event.objects.create(
+            competition=self.la_liga,
+            title="Older result",
+            start_datetime=now - timedelta(days=2),
+            status=Event.STATUS_FINISHED,
+        )
+        recent = Event.objects.create(
+            competition=self.la_liga,
+            title="Recent result",
+            start_datetime=now - timedelta(hours=5),
+            status=Event.STATUS_FINISHED,
+        )
+        older_iso = timezone.localtime(older.start_datetime).date().isoformat()
+
+        response = self.client.get(
+            reverse("schedule:home"),
+            {
+                "view_mode": "results",
+                "sport": "football",
+                "date": older_iso,
+            },
+        )
+        self.assertIn(older, response.context["results_events"])
+        self.assertNotIn(recent, response.context["results_events"])
+        self.assertEqual(
+            [group["date"].isoformat() for group in response.context["results_groups"]],
+            [older_iso],
+        )
+        active_links = [link for link in response.context["date_links"] if link["is_active"]]
+        self.assertEqual([link["iso"] for link in active_links], [older_iso])
+
+        latest = self.client.get(
+            reverse("schedule:home"), {"view_mode": "results", "sport": "football"}
+        )
+        self.assertNotIn(older, latest.context["results_events"])
+        self.assertIn(recent, latest.context["results_events"])
 
 
 class TeamPresentationTest(TestCase):

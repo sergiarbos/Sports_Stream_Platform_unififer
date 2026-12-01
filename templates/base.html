@@ -11,7 +11,7 @@
   {# Fuse.js — fuzzy search library (loaded before app.js) #}
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js"></script>
   {# Bump ?v= whenever style.css or app.js changes #}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
 </head>
 <body>
   <header class="topbar">
@@ -27,7 +27,7 @@
           <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Sugerencias de eventos" hidden></div>
         </div>
 
-        <span class="tz-label" id="tz-label" title="Todas las horas se muestran en la zona horaria local del servidor">{% local_timezone_label %}</span>
+        <button type="button" class="tz-label" id="tz-label" title="Zona horaria: Madrid. Clic para cambiar" aria-label="Cambiar zona horaria (actual: Madrid)">{% local_timezone_label %}</button>
 
         {# ── Language selector ─────────────────────────────────────── #}
         <div class="lang-selector" id="lang-selector">
@@ -126,6 +126,6 @@
 
   {# SW registration must come before app.js so scheduleReminder() is available #}
   <script src="{% static 'js/sw-register.js' %}?v=2"></script>
-  <script src="{% static 'js/app.js' %}?v=11"></script>
+  <script src="{% static 'js/app.js' %}?v=12"></script>
 </body>
 </html>
