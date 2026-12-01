@@ -88,7 +88,7 @@ class Platform(models.Model):
     website_url = models.URLField(blank=True)
     # Hex colour used to render the platform badge in the UI,
     # avoiding the need to host copyrighted logos for each platform.
-    color = models.CharField(max_length=7, default="#2563eb")
+    color = models.CharField(max_length=7, default="#3B82F6")
     requires_subscription = models.BooleanField(default=True)
 
     class Meta:

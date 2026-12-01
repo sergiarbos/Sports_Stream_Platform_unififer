@@ -6,12 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{% trans "Where to watch each event" %}{% endblock %}</title>
   <meta name="description" content="{% trans "Find where to watch every sports event live or on demand in Spanish." %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StreamSync">
+  <meta property="og:title" id="og-title" content="{% trans 'Where to watch each event' %}">
+  <meta property="og:description" id="og-description" content="{% trans 'Find where to watch every sports event live or on demand in Spanish.' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   {# Fuse.js — fuzzy search library (loaded before app.js) #}
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js"></script>
   {# Bump ?v= whenever style.css or app.js changes #}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=8">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +25,10 @@
         <label class="search-box" for="event-search">
           <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><line x1="14" y1="14" x2="18.5" y2="18.5" stroke="currentColor" stroke-width="1.6"/></svg>
           <input id="event-search" type="text" placeholder="{% trans 'Search team, driver or competition…' %}" autocomplete="off" aria-label="{% trans 'Search events' %}">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
         </label>
+
+        <span class="tz-indicator" title="{% trans 'Times shown in local time' %}">CET · MADRID</span>
 
         {# ── Language selector ─────────────────────────────────────── #}
         <div class="lang-selector" id="lang-selector">
@@ -39,7 +46,7 @@
               <form action="{% url 'set_language' %}" method="post" class="lang-form">
                 {% csrf_token %}
                 <input type="hidden" name="language" value="{{ lang_code }}">
-                <input type="hidden" name="next" value="{{ request.path }}">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
                 <button type="submit" class="lang-option {% if lang_code == current_lang %}is-active{% endif %}">
                   {{ lang_name }}
                 </button>
@@ -80,7 +87,7 @@
             <p class="bell-dropdown-empty" id="bell-dropdown-empty" hidden>
               {% trans "Nothing live right now — check upcoming events." %}
             </p>
-            <a href="?view_mode=links#live-section" class="bell-dropdown-cta" id="bell-dropdown-cta">
+            <a href="?view_mode=links&amp;live=1" class="bell-dropdown-cta" id="bell-dropdown-cta">
               {% trans "View all live events" %} →
             </a>
           </div>
@@ -95,6 +102,6 @@
 
   {# SW registration must come before app.js so scheduleReminder() is available #}
   <script src="{% static 'js/sw-register.js' %}?v=1"></script>
-  <script src="{% static 'js/app.js' %}?v=6"></script>
+  <script src="{% static 'js/app.js' %}?v=7"></script>
 </body>
 </html>

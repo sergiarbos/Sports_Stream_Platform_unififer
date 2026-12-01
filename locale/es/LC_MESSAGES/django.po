@@ -11,8 +11,8 @@ msgstr "Dónde ver cada evento"
 msgid "Find where to watch every sports event live or on demand in Spanish."
 msgstr "Encuentra dónde ver cada evento deportivo en directo o a la carta en español."
 
-msgid "Search team, driver or competition\u2026"
-msgstr "Busca equipo, piloto o competición\u2026"
+msgid "Search team, driver or competition…"
+msgstr "Busca equipo, piloto o competición…"
 
 msgid "Search events"
 msgstr "Buscar eventos"
@@ -35,8 +35,8 @@ msgstr "Eventos en directo"
 msgid "Live now"
 msgstr "En directo"
 
-msgid "Nothing live right now \u2014 check upcoming events."
-msgstr "Nada en directo ahora \u2014 revisa los próximos eventos."
+msgid "Nothing live right now — check upcoming events."
+msgstr "Nada en directo ahora — revisa los próximos eventos."
 
 msgid "View all live events"
 msgstr "Ver todos los eventos en directo"
@@ -53,11 +53,11 @@ msgstr "Todos"
 msgid "All platforms"
 msgstr "Todas las plataformas"
 
-msgid "Upcoming \u00b7 schedule"
-msgstr "Próximos \u00b7 agenda"
+msgid "Upcoming · schedule"
+msgstr "Próximos · agenda"
 
-msgid "On demand \u00b7 last"
-msgstr "A la carta \u00b7 últimos"
+msgid "On demand · last"
+msgstr "A la carta · últimos"
 
 msgid "days"
 msgstr "días"
@@ -91,3 +91,99 @@ msgstr "Obtener enlaces"
 
 msgid "Set reminder"
 msgstr "Recordatorio"
+
+msgid "Live right now"
+msgstr "En directo ahora"
+
+msgid "All competitions"
+msgstr "Todas las competiciones"
+
+msgid "Select an event to see its broadcasts"
+msgstr "Selecciona un evento para ver sus emisiones"
+
+msgid "Abrir"
+msgstr "Abrir"
+
+msgid "Ahora"
+msgstr "Ahora"
+
+msgid "AHORA"
+msgstr "AHORA"
+
+msgid "Aún no sigues a ningún equipo."
+msgstr "Aún no sigues a ningún equipo."
+
+msgid "Cerrar"
+msgstr "Cerrar"
+
+msgid "Cerrar panel"
+msgstr "Cerrar panel"
+
+msgid "Cerrar y volver al panel de enlaces"
+msgstr "Cerrar y volver al panel de enlaces"
+
+msgid "EN DIRECTO"
+msgstr "EN DIRECTO"
+
+msgid "Enlace no disponible"
+msgstr "Enlace no disponible"
+
+msgid "Eventos destacados"
+msgstr "Eventos destacados"
+
+msgid "Favorito"
+msgstr "Favorito"
+
+msgid "Filtrar por competición"
+msgstr "Filtrar por competición"
+
+msgid "Filtrar por deporte"
+msgstr "Filtrar por deporte"
+
+msgid "Filtrar por plataforma"
+msgstr "Filtrar por plataforma"
+
+msgid "GRATIS"
+msgstr "GRATIS"
+
+msgid "Limpiar filtros"
+msgstr "Limpiar filtros"
+
+msgid "No hay emisiones disponibles para este filtro."
+msgstr "No hay emisiones disponibles para este filtro."
+
+msgid "No hay eventos en directo ahora mismo."
+msgstr "No hay eventos en directo ahora mismo."
+
+msgid "No hay eventos para estos filtros."
+msgstr "No hay eventos para estos filtros."
+
+msgid "Pulsa la estrella de un partido para seguirlo."
+msgstr "Pulsa la estrella de un partido para seguirlo."
+
+msgid "Pulsa la estrella de un partido para seguirlo aquí."
+msgstr "Pulsa la estrella de un partido para seguirlo aquí."
+
+msgid "Recordatorio"
+msgstr "Recordatorio"
+
+msgid "Selecciona un partido de la izquierda para ver dónde verlo."
+msgstr "Selecciona un partido de la izquierda para ver dónde verlo."
+
+msgid "Selecciona un partido para ver dónde verlo."
+msgstr "Selecciona un partido para ver dónde verlo."
+
+msgid "SIGUIENDO"
+msgstr "SIGUIENDO"
+
+msgid "Sin emisiones confirmadas todavía."
+msgstr "Sin emisiones confirmadas todavía."
+
+msgid "Times shown in local time"
+msgstr "Horarios en hora local"
+
+msgid "Ver emisiones"
+msgstr "Ver emisiones"
+
+msgid "Ver enlaces"
+msgstr "Ver enlaces"

@@ -9,81 +9,137 @@
     <a href="?view_mode=results&amp;sport={{ selected_sport_slug }}&amp;platform={{ selected_platform_slug }}" class="mode-tab {% if view_mode == 'results' %}active{% endif %}">{% trans "RESULTS" %}</a>
   </nav>
 
-  <nav class="sport-tabs">
-    <a href="?view_mode={{ view_mode }}&amp;sport=all&amp;platform={{ selected_platform_slug }}" class="sport-tab {% if selected_sport_slug == 'all' %}active{% endif %}">{% trans "All" %}</a>
-    {% for sport in sports %}
-      <a href="?view_mode={{ view_mode }}&amp;sport={{ sport.slug }}&amp;platform={{ selected_platform_slug }}" class="sport-tab {% if selected_sport_slug == sport.slug %}active{% endif %}">
-        {{ sport.icon }} {{ sport.name }}
-      </a>
-    {% endfor %}
-  </nav>
+  <div class="filters-sticky">
+    <nav class="sport-tabs" aria-label="{% trans 'Filtrar por deporte' %}">
+      <a href="?view_mode={{ view_mode }}&amp;sport=all&amp;platform={{ selected_platform_slug }}" class="sport-tab {% if selected_sport_slug == 'all' %}active{% endif %}">{% trans "All" %}</a>
+      {% for sport in sports %}
+        <a href="?view_mode={{ view_mode }}&amp;sport={{ sport.slug }}&amp;platform={{ selected_platform_slug }}" class="sport-tab sport-tab-{{ sport.category }} {% if selected_sport_slug == sport.slug %}active{% endif %}">
+          {{ sport.icon }} {{ sport.name }}
+        </a>
+      {% endfor %}
+      {% if view_mode == 'links' %}
+        <a href="?view_mode=links&amp;sport={{ selected_sport_slug }}&amp;platform={{ selected_platform_slug }}&amp;live=1" class="sport-tab sport-tab-live {% if live_filter_active %}active{% endif %}">
+          <span class="live-dot-static"></span> {% trans "EN DIRECTO" %} ({{ live_pill_count }})
+        </a>
+        <a href="?view_mode=links&amp;sport={{ selected_sport_slug }}&amp;platform={{ selected_platform_slug }}&amp;following=1" class="sport-tab sport-tab-following {% if following_active %}active{% endif %}">
+          ★ {% trans "SIGUIENDO" %} {{ following_count }}
+        </a>
+      {% endif %}
+    </nav>
 
-  {% if platforms and view_mode != 'results' %}
-  <nav class="platform-tabs">
-    <a href="?view_mode={{ view_mode }}&amp;sport={{ selected_sport_slug }}&amp;platform=all" class="platform-tab {% if selected_platform_slug == 'all' %}active{% endif %}">{% trans "All platforms" %}</a>
-    {% for platform in platforms %}
-      <a href="?view_mode={{ view_mode }}&amp;sport={{ selected_sport_slug }}&amp;platform={{ platform.slug }}" class="platform-tab {% if selected_platform_slug == platform.slug %}active{% endif %}">
-        <span class="platform-dot" style="background:{{ platform.color }}"></span>
-        {{ platform.name }}
-      </a>
-    {% endfor %}
-  </nav>
+    {% if platforms and view_mode != 'results' %}
+    <nav class="platform-tabs" aria-label="{% trans 'Filtrar por plataforma' %}">
+      <a href="?view_mode={{ view_mode }}&amp;sport={{ selected_sport_slug }}&amp;platform=all" class="platform-tab {% if selected_platform_slug == 'all' %}active{% endif %}">{% trans "All platforms" %}</a>
+      {% for platform in platforms %}
+        <a href="?view_mode={{ view_mode }}&amp;sport={{ selected_sport_slug }}&amp;platform={{ platform.slug }}" class="platform-tab {% if selected_platform_slug == platform.slug %}active{% endif %}{% if not platform.broadcast_count %} is-empty{% endif %}">
+          <span class="platform-dot" style="background:{{ platform.color }}"></span>
+          {{ platform.name }}
+          <span class="platform-count">{{ platform.broadcast_count|default:0 }}</span>
+          {% if not platform.requires_subscription %}<span class="gratis-badge">{% trans "GRATIS" %}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if competitions %}
+    <nav class="competition-tabs" aria-label="{% trans 'Filtrar por competición' %}">
+      <a href="?view_mode={{ view_mode }}&amp;sport={{ selected_sport_slug }}&amp;platform={{ selected_platform_slug }}&amp;competition=all" class="competition-tab {% if selected_competition_slug == 'all' %}active{% endif %}">{% trans "All competitions" %}</a>
+      {% for competition in competitions %}
+        <a href="?view_mode={{ view_mode }}&amp;sport={{ selected_sport_slug }}&amp;platform={{ selected_platform_slug }}&amp;competition={{ competition.slug }}" class="competition-tab {% if selected_competition_slug == competition.slug %}active{% endif %}">
+          {{ competition.name }}
+        </a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+
+  {% if date_links %}
+  {% include "schedule/_date_nav.html" %}
   {% endif %}
 
+  {% if view_mode == 'links' %}
+
   {% if featured_events %}
-  <section class="featured-strip">
+  <section class="featured-strip" aria-label="{% trans 'Eventos destacados' %}">
     {% for event in featured_events %}
       {% include "schedule/_featured_card.html" %}
     {% endfor %}
   </section>
   {% endif %}
 
-  {% if view_mode == 'links' %}
   <div class="split-app">
 
     <div class="schedule-col">
 
-      <div class="schedule-section" id="live-section">
-        {% if live_events %}
-          <div class="section-header live-header">
-            <span class="live-dot"></span> {% trans "Live now" %}
-          </div>
-          {% for event in live_events %}
-            {% include "schedule/_schedule_row.html" with card_type="live" %}
-          {% endfor %}
-        {% else %}
-          <div class="live-empty-strip"><span class="live-dot-static"></span> {% trans "Nothing live right now — check upcoming events." %}</div>
-        {% endif %}
-      </div>
+      {% if following_active %}
+        <div class="empty-note empty-note-following">
+          <span class="empty-note-icon">★</span>
+          <p>{% trans "Aún no sigues a ningún equipo." %}</p>
+          <p class="empty-note-sub">{% trans "Pulsa la estrella de un partido para seguirlo aquí." %}</p>
+          <a class="clear-filters-btn" href="?view_mode=links">{% trans "Limpiar filtros" %}</a>
+        </div>
+      {% else %}
 
-      <div class="schedule-section">
-        <div class="section-header">{% trans "Upcoming · schedule" %}</div>
-        {% if upcoming_events %}
-          {% for event in upcoming_events %}
-            {% include "schedule/_schedule_row.html" with card_type="upcoming" %}
-          {% endfor %}
-        {% else %}
-          <div class="empty-note">{% trans "No upcoming events scheduled for this filter yet." %}</div>
-        {% endif %}
-      </div>
+        <div class="schedule-section" id="live-section">
+          {% if live_events %}
+            <div class="section-header live-header">
+              <span class="live-dot"></span> {% trans "Live now" %}
+            </div>
+            {% for event in live_events %}
+              {% include "schedule/_schedule_row.html" with card_type="live" %}
+            {% endfor %}
+          {% else %}
+            <div class="live-empty-strip">
+              <span class="live-dot-static"></span>
+              {% if live_filter_active %}{% trans "No hay eventos en directo ahora mismo." %}{% else %}{% trans "Nothing live right now — check upcoming events." %}{% endif %}
+            </div>
+          {% endif %}
+        </div>
 
-      <div class="schedule-section">
-        <div class="section-header">{% trans "On demand · last" %} {{ archive_window_days }} {% trans "days" %}</div>
-        {% if past_events %}
-          {% for event in past_events %}
+        {% for group in past_groups %}
+        <div class="schedule-section">
+          <div class="section-header">{{ group.label }}</div>
+          {% for event in group.events %}
             {% include "schedule/_schedule_row.html" with card_type="archive" %}
           {% endfor %}
-        {% else %}
-          <div class="empty-note">{% trans "No events from the last" %} {{ archive_window_days }} {% trans "days with a replay available in Spanish for this filter." %}</div>
+        </div>
+        {% endfor %}
+
+        {% if show_now_divider %}
+        <div class="now-divider" aria-label="{% trans 'Ahora' %}">
+          <span>{{ current_time_label }} · {% trans "AHORA" %}</span>
+        </div>
         {% endif %}
-      </div>
+
+        {% for group in upcoming_groups %}
+        <div class="schedule-section">
+          <div class="section-header">{{ group.label }}</div>
+          {% for event in group.events %}
+            {% include "schedule/_schedule_row.html" with card_type="upcoming" %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        {% if not live_events and not upcoming_groups and not past_groups %}
+          <div class="empty-note">
+            {% if live_filter_active %}
+              {% trans "No hay eventos en directo ahora mismo." %}
+            {% else %}
+              {% trans "No hay eventos para estos filtros." %}
+            {% endif %}
+            <a class="clear-filters-btn" href="?view_mode=links">{% trans "Limpiar filtros" %}</a>
+          </div>
+        {% endif %}
+
+      {% endif %}
 
     </div>
 
-    <aside class="links-col">
+    <aside class="links-col" id="links-col" aria-label="{% trans 'Links panel' %}">
       <div class="links-col-head">
         <span class="links-col-title">{% trans "Links panel" %}</span>
-        <span class="links-col-sub">{% trans "Click \"Get links\" on the schedule or pick a platform directly" %}</span>
+        <span class="links-col-sub">{% trans "Selecciona un partido para ver dónde verlo." %}</span>
+        <button type="button" class="links-sheet-close" data-close-links aria-label="{% trans 'Cerrar panel' %}">✕</button>
       </div>
       <div class="links-col-body">
         {% if link_events %}
@@ -91,27 +147,46 @@
             {% include "schedule/_link_card.html" %}
           {% endfor %}
           <div class="links-placeholder">
-            <span class="links-placeholder-icon">🔗</span>
-            {% trans "No links available for this filter yet." %}
+            <span class="links-placeholder-icon" aria-hidden="true">←</span>
+            {% trans "Selecciona un partido de la izquierda para ver dónde verlo." %}
           </div>
         {% else %}
-          <div class="empty-note">{% trans "No links available for this filter yet." %}</div>
+          <div class="links-empty">
+            {% if following_active %}
+              <p>{% trans "Aún no sigues a ningún equipo." %}</p>
+              <p class="empty-note-sub">{% trans "Pulsa la estrella de un partido para seguirlo." %}</p>
+            {% elif live_filter_active %}
+              <p>{% trans "No hay eventos en directo ahora mismo." %}</p>
+            {% else %}
+              <p>{% trans "No hay emisiones disponibles para este filtro." %}</p>
+            {% endif %}
+            <a class="clear-filters-btn" href="?view_mode={{ view_mode }}">{% trans "Limpiar filtros" %}</a>
+          </div>
         {% endif %}
       </div>
     </aside>
 
   </div>
+
+  <div class="links-backdrop" data-close-links></div>
+
   {% elif view_mode == 'results' %}
   <div class="results-app">
     <div class="section-header">{% trans "LATEST RESULTS" %}</div>
-    {% if results_events %}
-      <div class="results-list">
-        {% for event in results_events %}
+    {% if results_groups %}
+      {% for group in results_groups %}
+      <div class="schedule-section">
+        <div class="section-header">{{ group.label }}</div>
+        {% for event in group.events %}
           {% include "schedule/_result_row.html" %}
         {% endfor %}
       </div>
+      {% endfor %}
     {% else %}
-      <div class="empty-note">{% trans "No results in the last 14 days." %}</div>
+      <div class="empty-note">
+        {% trans "No results in the last 14 days." %}
+        <a class="clear-filters-btn" href="?view_mode=results">{% trans "Limpiar filtros" %}</a>
+      </div>
     {% endif %}
   </div>
   {% endif %}

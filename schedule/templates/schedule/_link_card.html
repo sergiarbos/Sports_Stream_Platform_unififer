@@ -1,15 +1,14 @@
+{% load i18n team_badges %}
 {% comment %}
-Tarjeta del panel de enlaces (columna derecha). AHORA es una vista de
-detalle: por defecto está oculta (display:none) y solo se muestra
-cuando coincide con el ancla activa en la URL (#event-N), gracias a
-:target en el CSS. Así, al pulsar "Ver enlaces" en la agenda, el panel
-muta para mostrar SOLO ese evento, en grande — sin duplicar listas.
+Tarjeta del panel de enlaces (columna derecha). Por defecto está oculta y
+solo se muestra cuando es la tarjeta activa (.is-active); así el panel muta
+para mostrar SOLO ese evento, en grande — sin duplicar listas.
 {% endcomment %}
 <div
   id="event-{{ event.id }}"
   class="link-card is-{% if event.status == 'live' %}live{% elif event.status == 'finished' %}archive{% else %}upcoming{% endif %}"
 >
-  <a href="#" class="link-card-close" aria-label="Close and return to the links panel" title="Close">✕</a>
+  <a href="#" class="link-card-close" aria-label="{% trans 'Cerrar y volver al panel de enlaces' %}" title="{% trans 'Cerrar' %}">✕</a>
 
   <div class="link-card-head">
     <div class="link-card-sport">
@@ -18,31 +17,41 @@ muta para mostrar SOLO ese evento, en grande — sin duplicar listas.
     <div class="link-card-info">
       {% include "schedule/_status_pill.html" with event=event %}
       <span class="link-card-when">{{ event.start_datetime|date:"d F, H:i" }}</span>
-      <div class="link-card-comp">{{ event.competition.name }}{% if event.round_name %} · {{ event.round_name }}{% endif %}</div>
+      <div class="link-card-comp">{{ event.competition.name }}{% if event.round_display %} · {{ event.round_display }}{% endif %}</div>
       <div class="link-card-title">{{ event.title }}</div>
     </div>
   </div>
 
   <div class="link-card-grid">
-    {% for broadcast in event.broadcasts.all %}
-      {% if broadcast.language|slice:":2" == "es" %}
-        {% if event.status == "finished" and not broadcast.vod_available %}
-        {% else %}
-          {% with url=broadcast.direct_url %}
-          <{% if url %}a href="{{ url }}" target="_blank" rel="noopener noreferrer"{% else %}span{% endif %} class="redirect-btn {% if not url %}is-disabled{% endif %}">
+    {% for broadcast in event|panel_broadcasts %}
+      {% if event.status == "finished" and not broadcast.vod_available %}
+      {% else %}
+        {% with url=broadcast.direct_url %}
+        <{% if url %}a href="{{ url }}" target="_blank" rel="noopener noreferrer"{% else %}span{% endif %} class="redirect-btn {% if not url %}is-disabled{% endif %}">
+          <span class="redirect-btn-main">
             <span class="redirect-btn-name">
               <span class="platform-dot" style="background:{{ broadcast.platform.color }}"></span>
-              {{ broadcast.platform.name }}{% if broadcast.is_latam %} · LATAM{% endif %}
+              {{ broadcast.platform.name }}
             </span>
-            {% if url %}
-              <span class="redirect-btn-arrow">Open {% include "schedule/_external_icon.html" %}</span>
-            {% else %}
-              <span class="redirect-btn-arrow">Link not available</span>
-            {% endif %}
-          </{% if url %}a{% else %}span{% endif %}>
-          {% endwith %}
-        {% endif %}
+            <span class="redirect-btn-badges">
+              <span class="lang-badge">{{ broadcast|language_label }}</span>
+              {% if not broadcast.platform.requires_subscription %}<span class="gratis-badge">{% trans "GRATIS" %}</span>{% endif %}
+              {% if broadcast.is_latam %}{% include "schedule/_latam_icon.html" %}{% endif %}
+            </span>
+          </span>
+          {% if url %}
+            <span class="redirect-btn-foot">
+              <span class="redirect-domain">{{ url|url_domain }}</span>
+              <span class="redirect-btn-arrow">{% trans "Abrir" %} {% include "schedule/_external_icon.html" %}</span>
+            </span>
+          {% else %}
+            <span class="redirect-btn-arrow is-muted">{% trans "Enlace no disponible" %}</span>
+          {% endif %}
+        </{% if url %}a{% else %}span{% endif %}>
+        {% endwith %}
       {% endif %}
+    {% empty %}
+      <div class="link-card-empty">{% trans "Sin emisiones confirmadas todavía." %}</div>
     {% endfor %}
   </div>
 </div>

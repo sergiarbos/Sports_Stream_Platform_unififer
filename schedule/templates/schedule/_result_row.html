@@ -1,44 +1,91 @@
-{% load f1_flags %}
-<div class="result-row">
+{% load f1_flags team_badges %}
+{% if event.is_competition_start %}
+<div class="competition-subheader sport-{{ event.competition.sport.category }}" data-favorite-key="{{ event.competition.name|favorite_key }}">
+  {% if event.competition.sport.icon %}<span class="sport-mark" aria-hidden="true">{{ event.competition.sport.icon }}</span>{% endif %}
+  <span class="comp-flag">{{ event.competition|comp_flag }}</span>
+  <span>{{ event.competition.name|upper }}</span>
+  {% if event.round_display %}<span class="comp-round">· {{ event.round_display|upper }}</span>{% endif %}
+</div>
+{% endif %}
+<div
+  class="result-row is-finished sport-{{ event.competition.sport.category }}"
+  data-search="{{ event.title|lower }} {{ event.competition.name|lower }} {% if event.participant_home %}{{ event.participant_home|lower }} {{ event.participant_home|team_short|lower }}{% endif %} {% if event.participant_away %}{{ event.participant_away|lower }} {{ event.participant_away|team_short|lower }}{% endif %} {{ event.round_display|lower }}"
+  data-group="resultados"
+  data-event-id="event-{{ event.id }}"
+  data-favorite-keys="{{ event|favorite_keys }}"
+>
   <div class="result-left">
-    <div class="result-when">
-      <span class="day">{{ event.start_datetime|date:"d" }}</span>
-      <span class="month">{{ event.start_datetime|date:"M"|upper }}</span>
-    </div>
-    <div class="result-sport" title="{{ event.competition.name }}">
-      {% include "schedule/_competition_badge.html" with competition=event.competition %}
-    </div>
+    <span class="result-final">FINAL</span>
+    <span class="result-when">{{ event|result_detail }}</span>
   </div>
 
   <div class="result-main">
-    <div class="result-comp">{{ event.competition.name }}{% if event.round_name %} · {{ event.round_name }}{% endif %}</div>
-
     <div class="result-matchup">
-      {% if event.competition.sport.category == "motorsport" %}
-        <div class="result-motorsport">
+      {% if event.competition.sport.category == "motorsport" or not event.participant_home or not event.participant_away %}
+        <div class="result-single">
           <span class="result-title">{{ event.title|add_flag }}</span>
+          {% with note=event|result_note %}
+            {% if note %}<span class="result-top3">{{ note }}</span>{% endif %}
+          {% endwith %}
         </div>
-      {% else %}
-        <div class="result-team home">
-          <span class="team-name">{{ event.participant_home }}</span>
+      {% elif event.score_home is not None and event.score_away is not None and event.score_home > event.score_away %}
+        {% with home_state="is-winner" away_state="is-loser" %}
+        <div class="result-team home {{ home_state }}" title="{{ event.participant_home }}">
+          <span class="team-name {{ home_state }}">{{ event.participant_home|team_short }}</span>
         </div>
         <div class="result-score">
-          {% if event.score_home is not None and event.score_away is not None %}
-            <span class="score-number">{{ event.score_home }}</span>
-            <span class="score-dash">-</span>
-            <span class="score-number">{{ event.score_away }}</span>
-          {% else %}
-            <span class="result-vs">VS</span>
-          {% endif %}
+          <span class="score-number {{ home_state }}">{{ event.score_home }}</span>
+          <span class="score-dash">-</span>
+          <span class="score-number {{ away_state }}">{{ event.score_away }}</span>
         </div>
-        <div class="result-team away">
-          <span class="team-name">{{ event.participant_away }}</span>
+        <div class="result-team away {{ away_state }}" title="{{ event.participant_away }}">
+          <span class="team-name {{ away_state }}">{{ event.participant_away|team_short }}</span>
+        </div>
+        {% endwith %}
+      {% elif event.score_home is not None and event.score_away is not None and event.score_away > event.score_home %}
+        {% with home_state="is-loser" away_state="is-winner" %}
+        <div class="result-team home {{ home_state }}" title="{{ event.participant_home }}">
+          <span class="team-name {{ home_state }}">{{ event.participant_home|team_short }}</span>
+        </div>
+        <div class="result-score">
+          <span class="score-number {{ home_state }}">{{ event.score_home }}</span>
+          <span class="score-dash">-</span>
+          <span class="score-number {{ away_state }}">{{ event.score_away }}</span>
+        </div>
+        <div class="result-team away {{ away_state }}" title="{{ event.participant_away }}">
+          <span class="team-name {{ away_state }}">{{ event.participant_away|team_short }}</span>
+        </div>
+        {% endwith %}
+      {% elif event.score_home is not None and event.score_away is not None %}
+        {% with team_state="is-draw" %}
+        <div class="result-team home {{ team_state }}" title="{{ event.participant_home }}">
+          <span class="team-name {{ team_state }}">{{ event.participant_home|team_short }}</span>
+        </div>
+        <div class="result-score">
+          <span class="score-number {{ team_state }}">{{ event.score_home }}</span>
+          <span class="score-dash">-</span>
+          <span class="score-number {{ team_state }}">{{ event.score_away }}</span>
+        </div>
+        <div class="result-team away {{ team_state }}" title="{{ event.participant_away }}">
+          <span class="team-name {{ team_state }}">{{ event.participant_away|team_short }}</span>
+        </div>
+        {% endwith %}
+      {% else %}
+        <div class="result-team home" title="{{ event.participant_home }}">
+          <span class="team-name">{{ event.participant_home|team_short }}</span>
+        </div>
+        <div class="result-score">
+          <span class="result-vs">—</span>
+        </div>
+        <div class="result-team away" title="{{ event.participant_away }}">
+          <span class="team-name">{{ event.participant_away|team_short }}</span>
         </div>
       {% endif %}
     </div>
+    {% with note=event|result_note %}
+      {% if note and event.competition.sport.category != "motorsport" %}<span class="result-note">{{ note }}</span>{% endif %}
+    {% endwith %}
   </div>
 
-  <a href="{% url 'schedule:event_details' event.id %}" class="btn-detalles">
-    VER DETALLES COMPLETOS <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:6px;"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-  </a>
+  <a href="{% url 'schedule:event_details' event.id %}" class="result-open" aria-label="Ver detalle de {{ event.title }}">↗</a>
 </div>

@@ -1,5 +1,4 @@
 # English translations for Sports Stream Platform
-# Generated manually — run `compilemessages` after editing.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -95,3 +94,96 @@ msgstr "Get links"
 
 msgid "Set reminder"
 msgstr "Set reminder"
+
+msgid "Abrir"
+msgstr "Open"
+
+msgid "Ahora"
+msgstr "Now"
+
+msgid "AHORA"
+msgstr "NOW"
+
+msgid "All competitions"
+msgstr "All competitions"
+
+msgid "Aún no sigues a ningún equipo."
+msgstr "You are not following any team yet."
+
+msgid "Cerrar"
+msgstr "Close"
+
+msgid "Cerrar panel"
+msgstr "Close panel"
+
+msgid "Cerrar y volver al panel de enlaces"
+msgstr "Close and return to the links panel"
+
+msgid "EN DIRECTO"
+msgstr "LIVE"
+
+msgid "Enlace no disponible"
+msgstr "Link not available"
+
+msgid "Eventos destacados"
+msgstr "Featured events"
+
+msgid "Favorito"
+msgstr "Favorite"
+
+msgid "Filtrar por competición"
+msgstr "Filter by competition"
+
+msgid "Filtrar por deporte"
+msgstr "Filter by sport"
+
+msgid "Filtrar por plataforma"
+msgstr "Filter by platform"
+
+msgid "GRATIS"
+msgstr "FREE"
+
+msgid "Limpiar filtros"
+msgstr "Clear filters"
+
+msgid "No hay emisiones disponibles para este filtro."
+msgstr "No broadcasts available for this filter."
+
+msgid "No hay eventos en directo ahora mismo."
+msgstr "No live events right now."
+
+msgid "No hay eventos para estos filtros."
+msgstr "No events for these filters."
+
+msgid "Pulsa la estrella de un partido para seguirlo."
+msgstr "Tap the star on an event to follow it."
+
+msgid "Pulsa la estrella de un partido para seguirlo aquí."
+msgstr "Tap the star on an event to follow it here."
+
+msgid "Recordatorio"
+msgstr "Reminder"
+
+msgid "Selecciona un partido de la izquierda para ver dónde verlo."
+msgstr "Select an event on the left to see where to watch it."
+
+msgid "Selecciona un partido para ver dónde verlo."
+msgstr "Select an event to see where to watch it."
+
+msgid "Select an event to see its broadcasts"
+msgstr "Select an event to see its broadcasts"
+
+msgid "SIGUIENDO"
+msgstr "FOLLOWING"
+
+msgid "Sin emisiones confirmadas todavía."
+msgstr "No confirmed broadcasts yet."
+
+msgid "Times shown in local time"
+msgstr "Times shown in local time"
+
+msgid "Ver emisiones"
+msgstr "Watch options"
+
+msgid "Ver enlaces"
+msgstr "View links"

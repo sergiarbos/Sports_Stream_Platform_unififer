@@ -1,17 +1,29 @@
+{% load i18n team_badges %}
 {% comment %}
-Tarjeta "destacado": sustituye los recuadros de imagen del wireframe
-original por un fondo degradado generado por categoría deportiva + el
-escudo de la competición, evitando usar fotografías o logotipos
+Tarjeta "destacado": sustituye los recuadros de imagen por avatares
+tipográficos oscuros de cada equipo, evitando usar fotografías o logotipos
 oficiales con derechos de autor.
 {% endcomment %}
-<a href="#event-{{ event.id }}" class="featured-card {{ event.competition.sport.accent_class }}">
-  <div class="featured-art">
-    {% include "schedule/_competition_badge.html" with competition=event.competition large=True %}
+<a href="?view_mode=links&amp;date={{ event.start_datetime|date:'Y-m-d' }}&amp;event=event-{{ event.id }}" class="featured-card {{ event.competition.sport.accent_class }}" data-event-id="event-{{ event.id }}">
+  <div class="featured-teams" aria-hidden="true">
+    {% if event.participant_home and event.participant_away %}
+      <span class="team-avatar" style="{{ event.participant_home|team_gradient }}">{{ event.participant_home|team_code }}</span>
+      <span class="featured-vs">VS</span>
+      <span class="team-avatar" style="{{ event.participant_away|team_gradient }}">{{ event.participant_away|team_code }}</span>
+    {% else %}
+      <span class="team-avatar is-single" style="{{ event.title|team_gradient }}">{{ event.competition.badge_initials }}</span>
+    {% endif %}
   </div>
   <div class="featured-body">
-    {% include "schedule/_status_pill.html" with event=event %}
-    <div class="featured-comp">{{ event.competition.name }}{% if event.round_name %} · {{ event.round_name }}{% endif %}</div>
+    <div class="featured-meta">
+      <span class="comp-flag">{{ event.competition|comp_flag }}</span>
+      <span class="featured-comp">{{ event.competition.name|upper }}{% if event.round_display %} · {{ event.round_display|upper }}{% endif %}</span>
+    </div>
     <div class="featured-title">{{ event.title }}</div>
-    <div class="featured-cta">Ver enlaces ↓</div>
+    <div class="featured-foot">
+      {% include "schedule/_status_pill.html" with event=event %}
+      <span class="featured-time">{{ event|featured_date }}</span>
+    </div>
+    <span class="featured-cta">{% trans "Ver enlaces" %} ↓</span>
   </div>
 </a>

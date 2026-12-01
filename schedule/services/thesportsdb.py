@@ -93,11 +93,16 @@ def _parse_event(item):
         except (ValueError, TypeError):
             score_away = None
 
+    try:
+        round_number = int(item.get("intRound") or 0)
+    except (TypeError, ValueError):
+        round_number = 0
+
     result = {
         "title": title,
         "participant_home": home,
         "participant_away": away,
-        "round_name": f"Round {item.get('intRound', '')}" if item.get("intRound") else "",
+        "round_name": f"Round {round_number}" if round_number > 0 else "",
         "start_datetime": start,
         "external_id": f"tsdb-{item.get('idEvent', '')}",
         "status": status,

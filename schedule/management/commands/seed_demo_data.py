@@ -96,13 +96,13 @@ class Command(BaseCommand):
         # ------------------------------------------------------------------
         platforms = {}
         plat_data = [
-            ("dazn", "DAZN", "#00B2FF", True, "https://www.dazn.com"),
-            ("movistar-plus", "Movistar Plus+", "#0033A0", True, "https://www.movistarplus.es"),
-            ("espn", "ESPN", "#D6001C", True, "https://www.espn.com"),
-            ("vix", "ViX", "#00C2CB", True, "https://vix.com"),
-            ("eurosport", "Eurosport", "#003DA5", True, "https://www.eurosport.es"),
-            ("rtve-play", "RTVE Play", "#E30613", False, "https://www.rtve.es/play"),
-            ("bein-sports", "beIN Sports", "#6A1B9A", True, "https://www.beinsports.com"),
+            ("dazn", "DAZN", "#3B82F6", True, "https://www.dazn.com"),
+            ("movistar-plus", "Movistar Plus+", "#3B82F6", True, "https://www.movistarplus.es"),
+            ("espn", "ESPN", "#EF4444", True, "https://www.espn.com"),
+            ("vix", "ViX", "#06B6D4", True, "https://vix.com"),
+            ("eurosport", "Eurosport", "#0EA5E9", True, "https://www.eurosport.es"),
+            ("rtve-play", "RTVE Play", "#EF4444", False, "https://www.rtve.es/play"),
+            ("bein-sports", "beIN Sports", "#A855F7", True, "https://www.beinsports.com"),
         ]
         for slug, name, color, sub, website in plat_data:
             plat, _ = Platform.objects.update_or_create(
