@@ -42,17 +42,25 @@ TAB_ALIASES = {
 SPORT_ALIASES = {
     "todos": "all",
     "all": "all",
-    "futbol": "football",
-    "motor": "motorsport",
-    "baloncesto": "basketball",
-    "tenis": "tennis",
+    "futbol": "futbol",
+    "football": "futbol",
+    "motor": "motor",
+    "motorsport": "motor",
+    "baloncesto": "baloncesto",
+    "basketball": "baloncesto",
+    "tenis": "tenis",
+    "tennis": "tenis",
+    "invierno": "invierno",
+    "winter": "invierno",
+    "winter_sports": "invierno",
 }
 SPORT_PARAMS = {
     "all": "todos",
-    "football": "futbol",
-    "motorsport": "motor",
-    "basketball": "baloncesto",
-    "tennis": "tenis",
+    "futbol": "futbol",
+    "motor": "motor",
+    "baloncesto": "baloncesto",
+    "tenis": "tenis",
+    "invierno": "invierno",
 }
 
 
