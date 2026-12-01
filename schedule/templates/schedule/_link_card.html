@@ -6,7 +6,7 @@ para mostrar SOLO ese evento, en grande — sin duplicar listas.
 {% endcomment %}
 <div
   id="event-{{ event.id }}"
-  class="link-card is-{% if event.status == 'live' %}live{% elif event.status == 'finished' %}archive{% else %}upcoming{% endif %}"
+  class="link-card is-{% if event.status == 'live' %}live{% elif event.status == 'finished' %}archive{% else %}upcoming{% endif %}{% if active %} is-active{% endif %}"
 >
   <a href="#" class="link-card-close" aria-label="{% trans 'Cerrar y volver al panel de enlaces' %}" title="{% trans 'Cerrar' %}">✕</a>
 
